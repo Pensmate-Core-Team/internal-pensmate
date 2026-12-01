@@ -32,7 +32,7 @@ class AuthController extends Controller
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('contents.index'));
+        return redirect()->intended(route('dashboard.index'));
     }
 
     public function destroy(Request $request)

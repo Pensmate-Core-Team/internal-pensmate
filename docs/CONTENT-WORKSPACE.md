@@ -110,8 +110,8 @@ Panduan instalasi dan pembaruan tersedia di [SETUP.md](SETUP.md). Data member da
 
 ## Impor Gen 1 dan Gen 2 (19 November 2026)
 
-32 data sumber sudah diimpor ke MySQL: 13 Gen 1 dan 19 Gen 2. Gen 1 menyimpan
-kolom Kelas sebagai class_name; Gen 2 menyimpan Program Studi sebagai study_program.
+32 data sumber sudah diimpor ke MySQL: 13 Gen 1 dan 19 Gen 2. Kedua generasi
+menggunakan Program Studi (`study_program`) untuk data akademik.
 CSV asli tidak disalin ke repository. Akun admin yang ada dipertahankan tanpa perubahan.
 
 ```powershell
@@ -122,8 +122,7 @@ Hapus --dry-run untuk menyimpan. Seluruh input divalidasi sebelum penulisan dan
 impor disimpan dalam satu transaksi. import_source_key unik memakai generasi dan
 nomor sumber. Impor ulang melewati record yang sudah ada, termasuk yang diarsipkan;
 perubahan manual tidak ditimpa dan member tidak dihidupkan kembali secara otomatis.
-Jangan memakai ulang nomor sumber untuk orang lain. Command ini untuk dua format
-CSV sumber tersebut, bukan sinkronisasi atau pembaruan bebas berdasarkan nama.
+Jangan memakai ulang nomor sumber untuk orang lain. Kedua CSV memakai header `No,Nama,Program Studi`.
 
 Email nullable mendukung data direktori yang belum mempunyai akses login. Password
 acak rahasia dibuat hanya untuk memenuhi schema users; nilainya tidak dibagikan atau

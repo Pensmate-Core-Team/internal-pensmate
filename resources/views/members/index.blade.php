@@ -7,7 +7,7 @@
     <a class="button button-primary" href="{{ route('members.create') }}"><x-icon name="plus"/>Tambah member</a>
 </div>
 <form class="filter-bar" method="GET" action="{{ route('members.index') }}">
-    <div class="search-field"><label class="sr-only" for="q">Cari member</label><x-icon name="search"/><input id="q" name="q" value="{{ request('q') }}" maxlength="150" placeholder="Cari nama, kelas, atau prodi..."></div>
+    <div class="search-field"><label class="sr-only" for="q">Cari member</label><x-icon name="search"/><input id="q" name="q" value="{{ request('q') }}" maxlength="150" placeholder="Cari nama, email, atau prodi..."></div>
     <label for="generation" class="sr-only">Generasi</label>
     <select id="generation" name="generation"><option value="">Semua generasi</option>@foreach($generations as $generation)<option value="{{ $generation }}" @selected((string)request('generation') === (string)$generation)>Gen {{ $generation }}</option>@endforeach</select>
     <label for="active" class="sr-only">Status member</label><select id="active" name="active"><option value="">Semua status</option><option value="1" @selected(request('active') === '1')>Aktif</option><option value="0" @selected(request('active') === '0')>Nonaktif</option></select>
@@ -22,9 +22,10 @@
         <span class="avatar member-card-avatar" aria-hidden="true">{{ mb_substr($member->name, 0, 1) }}</span>
         <h2 class="member-card-name"><a href="{{ route('members.show', $member) }}">{{ $member->name }}</a></h2>
         <dl class="member-card-facts">
-            @if($member->class_name)<div><dt>Kelas</dt><dd>{{ $member->class_name }}</dd></div>@endif
-            @if($member->study_program)<div><dt>Program studi</dt><dd>{{ $member->study_program }}</dd></div>@endif
-            @if(!$member->class_name && !$member->study_program)<div><dt>Profil</dt><dd>Kelas dan prodi belum diisi</dd></div>@endif
+            <div><dt>Program studi</dt><dd>{{ $member->study_program ?: 'Belum tercatat' }}</dd></div>
+            <div><dt>Peran</dt><dd>{{ $member->roleLabel() }}</dd></div>
+            @if($member->division)<div><dt>Divisi</dt><dd>{{ $member->division }}</dd></div>@endif
+            <div><dt>Akses login</dt><dd>{{ !$member->email ? 'Belum aktivasi' : ($member->is_active ? 'Tersedia' : 'Dinonaktifkan') }}</dd></div>
         </dl>
         <div class="member-card-footer"><a class="text-link" href="{{ route('members.show', $member) }}">Lihat detail<x-icon name="arrow"/></a><a class="icon-button" href="{{ route('members.edit', $member) }}" aria-label="Edit {{ $member->name }}" title="Edit member"><x-icon name="edit"/></a></div>
     </article>

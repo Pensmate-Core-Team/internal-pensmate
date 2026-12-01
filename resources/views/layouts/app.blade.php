@@ -11,18 +11,25 @@
     @include('components.font-links')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+<body @class(['desk-page' => request()->routeIs('dashboard.index')])>
 <a class="skip-link" href="#main">Lewati ke konten</a>
 @auth
 <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-        <a class="brand" href="{{ route('contents.index') }}"><span class="brand-mark">p<span>.</span></span>pensmate<span class="brand-internal">internal</span></a>
+        <a class="brand" href="{{ route('dashboard.index') }}"><span class="brand-mark">p<span>.</span></span>pensmate<span class="brand-internal">internal</span></a>
         <button class="icon-button mobile-menu sidebar-close" data-menu-close type="button" aria-label="Tutup navigasi"><x-icon name="back"/></button>
         <div class="workspace-name"><span class="workspace-avatar">P</span><div><strong>Tim Pensmate</strong><span>Ruang kerja konten</span></div></div>
         <nav aria-label="Navigasi utama">
+            <a @class(['nav-item', 'is-active' => request()->routeIs('dashboard.index')]) @if(request()->routeIs('dashboard.index')) aria-current="page" @endif href="{{ route('dashboard.index') }}"><x-icon name="grid"/>Dashboard</a>
+            <span class="nav-group-label">Konten</span>
             <a class="nav-item {{ request()->routeIs('timeline.*') ? 'is-active' : '' }}" @if(request()->routeIs('timeline.*')) aria-current="page" @endif href="{{ route('timeline.index') }}"><x-icon name="calendar"/>Timeline konten</a>
             <a class="nav-item {{ request()->routeIs('contents.*') ? 'is-active' : '' }}" @if(request()->routeIs('contents.*')) aria-current="page" @endif href="{{ route('contents.index') }}"><x-icon name="grid"/>Draf konten</a>
+            <span class="nav-group-label">Tim</span>
             @can('manage-members')<a class="nav-item {{ request()->routeIs('members.*') ? 'is-active' : '' }}" @if(request()->routeIs('members.*')) aria-current="page" @endif href="{{ route('members.index') }}"><x-icon name="users"/>Manage member</a>@endcan
+            @foreach(\App\Http\Controllers\DashboardController::MODULES as $slug => $module)
+                @php($current = request()->routeIs('dashboard.module') && request()->route('module') === $slug)
+                <a @class(['nav-item', 'is-active' => $current]) @if($current) aria-current="page" @endif href="{{ route('dashboard.module', $slug) }}"><x-icon :name="$module['icon']"/>{{ $module['title'] }}</a>
+            @endforeach
         </nav>
         <div class="sidebar-note"><x-icon name="link"/><p>Referensi tersimpan di setiap detail konten.</p></div>
         <div class="account"><span class="avatar">{{ mb_substr(auth()->user()->name, 0, 1) }}</span><div><strong>{{ auth()->user()->name }}</strong><span>{{ auth()->user()->roleLabel() }}</span></div><form action="{{ route('logout') }}" method="POST">@csrf<button class="icon-button" aria-label="Keluar akun" title="Keluar akun"><x-icon name="logout"/></button></form></div>

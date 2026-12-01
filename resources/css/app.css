@@ -249,6 +249,11 @@
     .member-card-avatar { @apply mt-6 size-12 text-lg; }
     .member-card-name { @apply mt-4 text-base font-semibold; overflow-wrap: anywhere; }
     .member-card-name a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+    .dashboard-row { @apply flex min-h-12 items-center justify-between gap-3 border-t py-3 text-sm; border-color: var(--line); }
+    .dashboard-row:first-of-type { @apply mt-2; }
+    .dashboard-link:hover { color: var(--accent); }
+    .sidebar { overflow-y: auto; }
+    .sidebar nav, .account { flex-shrink: 0; }
     .member-card-facts { @apply mb-5 mt-3 space-y-3 text-sm; }
     .member-card-facts dt, .member-detail-facts dt { @apply mb-1 text-xs; color: var(--muted); }
     .member-card-facts dd, .member-detail-facts dd { overflow-wrap: anywhere; }
@@ -359,4 +364,64 @@
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+
+@layer components {
+    .nav-group-label { @apply mt-3 px-3 text-xs font-medium; color: var(--muted); }
+    .desk-page .main-shell { background: #fff; min-height: 100vh; }
+    .desk-page .topbar { height: 60px; }
+    .desk-page .sidebar nav { gap: 3px; }
+    .desk-page .sidebar .nav-item { min-height: 44px; }
+    .desk-page .workspace-name { margin-top: 24px; margin-bottom: 20px; }
+    .desk-heading { margin-bottom: 32px; }
+    .desk-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(215px, 260px); gap: 32px; align-items: start; }
+    .desk-main { display: grid; min-width: 0; gap: 36px; }
+    .desk-section-head { @apply mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1; }
+    .desk-section-head .hint { margin-top: 3px; }
+    .desk-upcoming { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .desk-upcoming li { min-width: 0; }
+    .desk-content { @apply flex h-full min-h-30 flex-col justify-between gap-3 rounded-lg border p-3.5 text-sm; border-color: var(--line); background: #fafbf8; overflow-wrap: anywhere; }
+    .desk-content:hover { border-color: var(--accent); }
+    .desk-content-meta { @apply flex flex-wrap items-center gap-2 text-xs; color: var(--muted); }
+    .desk-content-meta .icon { @apply size-4; color: var(--accent); }
+    .desk-empty { @apply rounded-lg border border-dashed p-5 text-sm; border-color: var(--line); color: var(--muted); }
+    .desk-chart-section { @apply rounded-xl border p-5; border-color: var(--line); }
+    .desk-chart-total { @apply text-sm font-semibold tabular-nums; color: var(--accent); }
+    .desk-chart { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: clamp(3px, .8vw, 11px); padding-top: 24px; }
+    .desk-chart-day { @apply min-w-0 text-center text-xs tabular-nums; color: var(--muted); }
+    .desk-chart-day time { display: inline-block; margin-top: 8px; }
+    .desk-bar-slot { display: flex; align-items: flex-end; height: 156px; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), #edf0eb calc(25% - 1px), #edf0eb 25%); }
+    .desk-bar { position: relative; display: block; width: 100%; height: var(--bar-height); background: #85b99c; border-radius: 4px 4px 0 0; }
+    .desk-bar span { position: absolute; inset: auto 0 calc(100% + 4px); color: var(--ink); }
+    .desk-statuses { @apply flex flex-wrap gap-2.5; }
+    .desk-statuses a { @apply flex min-h-11 items-center gap-2 rounded-lg border px-2.5 text-sm tabular-nums; border-color: var(--line); }
+    .desk-statuses a:hover { border-color: var(--accent); }
+    .desk-rail { @apply min-w-0 border-l pl-6; border-color: var(--line); }
+    .desk-activity { @apply mt-3 divide-y; --tw-divide-color: var(--line); }
+    .desk-activity li { @apply flex items-start gap-2.5 py-3 text-sm; overflow-wrap: anywhere; }
+    .desk-activity li div { min-width: 0; }
+    .desk-activity time { display: block; }
+    .desk-activity-link { @apply inline-flex min-h-11 items-center font-medium; color: var(--accent); }
+    .desk-activity-link:hover { text-decoration: underline; }
+    .desk-rail-modules { @apply mt-6; }
+}
+
+@media (max-width: 1199px) {
+    .desk-grid { gap: 22px; }
+    .desk-upcoming { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+    .desk-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .desk-main { gap: 24px; }
+    .desk-rail { border-left: 0; border-top: 1px solid var(--line); padding: 20px 0 0; }
+    .desk-chart-section { padding: 12px; }
+    .desk-bar-slot { height: 108px; }
+}
+
+@media (max-width: 470px) {
+    .desk-upcoming { grid-template-columns: minmax(0, 1fr); }
+    .desk-content { min-height: 0; }
+    .desk-chart-day:nth-child(even) time { visibility: hidden; }
 }

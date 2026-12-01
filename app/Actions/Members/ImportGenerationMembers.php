@@ -50,7 +50,7 @@ class ImportGenerationMembers
             if ($header) {
                 $header[0] = ltrim($header[0], "\xEF\xBB\xBF");
             }
-            if ($header !== ['No', 'Nama', $generation === 1 ? 'Kelas' : 'Program Studi']) {
+            if ($header !== ['No', 'Nama', 'Program Studi']) {
                 throw ValidationException::withMessages(['csv' => 'Header CSV tidak sesuai format generasi.']);
             }
             $rows = [];
@@ -67,8 +67,7 @@ class ImportGenerationMembers
                 }
                 $numbers[(int) $columns[0]] = true;
                 $rows[] = ['name' => $columns[1], 'generation' => $generation,
-                    'class_name' => $generation === 1 ? $columns[2] : null,
-                    'study_program' => $generation === 2 ? $columns[2] : null,
+                    'study_program' => $columns[2],
                     'import_source_key' => 'pensmate-gen-'.$generation.':'.(int) $columns[0]];
             }
             if ($rows === []) {

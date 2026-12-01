@@ -93,7 +93,7 @@ class MemberActivationTest extends TestCase
         $this->assertNotNull($issued['link']->fresh()->used_at);
         $this->get(route('login'))->assertSee('Akun berhasil diaktifkan');
         $this->post(route('login.store'), ['email' => 'NEW.MEMBER@EXAMPLE.TEST', 'password' => 'SecureMember12345'])
-            ->assertRedirect(route('contents.index'));
+            ->assertRedirect(route('dashboard.index'));
         $this->assertAuthenticatedAs($member);
         $this->get(route('members.index'))->assertForbidden();
     }
@@ -284,7 +284,7 @@ class MemberActivationTest extends TestCase
         $url = $this->url($issued['token']);
         $this->actingAs($admin)->get($url)->assertOk()->assertSee('jendela privat')
             ->assertDontSee('action="'.route('activation.store', ['token' => $issued['token']]).'"', false);
-        $this->post($url, $this->data())->assertRedirect(url('/'));
+        $this->post($url, $this->data())->assertRedirect(route('dashboard.index'));
         $this->assertNull($member->fresh()->email);
         $this->assertNull($issued['link']->fresh()->used_at);
         $this->assertAuthenticatedAs($admin);

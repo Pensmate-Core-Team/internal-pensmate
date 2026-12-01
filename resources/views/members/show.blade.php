@@ -8,7 +8,6 @@
     <div class="form-stack"><section class="panel"><h2>Profil anggota</h2><dl class="member-detail-facts">
         <div><dt>Status member</dt><dd><span class="status {{ $member->is_active ? 'status-ready' : 'status-draft' }}"><span class="status-dot" aria-hidden="true"></span>{{ $member->is_active ? 'Aktif' : 'Nonaktif' }}</span></dd></div>
         <div><dt>Generasi</dt><dd>{{ $member->generation ? 'Gen '.$member->generation : 'Belum diisi' }}</dd></div>
-        <div><dt>Kelas</dt><dd>{{ $member->class_name ?: 'Belum diisi' }}</dd></div>
         <div><dt>Program studi</dt><dd>{{ $member->study_program ?: 'Belum diisi' }}</dd></div>
         <div><dt>Peran</dt><dd>{{ $member->roleLabel() }}</dd></div><div><dt>Divisi</dt><dd>{{ $member->division ?: 'Belum diisi' }}</dd></div>
         <div><dt>Email</dt><dd>{{ $member->email ?: 'Belum diisi' }}</dd></div>
