@@ -87,6 +87,7 @@
             @if($activeMembers !== null)
                 <a class="dashboard-row dashboard-link" href="{{ route('members.index', ['active' => 1]) }}"><span>Member aktif</span><strong class="tabular-nums">{{ $activeMembers }}</strong></a>
             @endif
+            <a class="dashboard-row dashboard-link" href="{{ route('attendance.index') }}"><span>Absensi</span></a>
             @foreach(\App\Http\Controllers\DashboardController::MODULES as $slug => $module)
                 <a class="dashboard-row dashboard-link" href="{{ route('dashboard.module', $slug) }}"><span>{{ $module['title'] }}</span><span class="hint">Pratinjau</span></a>
             @endforeach

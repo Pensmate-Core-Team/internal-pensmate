@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivationController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ContentAssetController;
 use App\Http\Controllers\ContentController;
@@ -27,6 +28,10 @@ Route::middleware(ProtectActivationResponse::class)->group(function () {
 });
 Route::middleware(['auth', EnsureActiveMember::class])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
+    Route::get('/modul/absensi', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::post('/absensi/sesi', [AttendanceController::class, 'store'])->name('attendance.store');
+    Route::patch('/absensi/sesi/{attendanceSession}', [AttendanceController::class, 'close'])->name('attendance.close');
+    Route::post('/absensi/check-in', [AttendanceController::class, 'checkIn'])->middleware('throttle:10,1')->name('attendance.check-in');
     Route::get('/modul/{module}', [DashboardController::class, 'module'])->whereIn('module', array_keys(DashboardController::MODULES))->name('dashboard.module');
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
     Route::get('/timeline', [TimelineController::class, 'index'])->name('timeline.index');
