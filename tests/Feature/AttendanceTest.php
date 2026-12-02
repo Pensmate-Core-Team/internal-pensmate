@@ -11,6 +11,32 @@ class AttendanceTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_qr_prefills_after_login_and_uses_the_same_check_in_as_manual_code(): void
+    {
+        $this->withoutVite();
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $member = User::factory()->create(['role' => 'member', 'is_active' => true]);
+        $page = route('attendance.index');
+
+        $this->actingAs($admin)->from($page)->post(route('attendance.store'))->assertRedirect($page);
+        $session = AttendanceSession::query()->sole();
+        $qr = route('attendance.index', ['qr' => $session->code]);
+        $this->get($page)->assertSee('data-attendance-qr=', false)->assertSee($session->code);
+        $this->post(route('logout'))->assertRedirect(route('login'));
+
+        $this->get($qr)->assertRedirect(route('login'));
+        $this->post(route('login.store'), ['email' => $member->email, 'password' => 'password'])->assertRedirect($qr);
+        $this->get($qr)->assertRedirect($page);
+        $this->get($page)->assertOk()->assertSee('Kode dari QR sudah terisi')
+            ->assertSee('value="'.$session->code.'"', false);
+        $this->assertDatabaseCount('attendance_check_ins', 0);
+
+        $this->from($page)->post(route('attendance.check-in'), ['code' => $session->code])->assertSessionHasNoErrors();
+        $this->from($page)->post(route('attendance.check-in'), ['code' => strtolower($session->code)])->assertSessionHasErrors('code');
+        $this->assertDatabaseCount('attendance_check_ins', 1);
+        $this->get($page.'?qr[]=INVALID')->assertRedirect($page);
+    }
+
     public function test_admin_opens_and_closes_sessions_and_members_only_see_their_own_check_ins(): void
     {
         $this->withoutVite();

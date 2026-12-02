@@ -12,9 +12,20 @@ use Illuminate\View\View;
 
 class AttendanceController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $admin = $request->user()->isAdmin();
+        if ($request->query->has('qr')) {
+            $code = $request->query->all()['qr'];
+            $redirect = redirect()->route('attendance.index')->header('Referrer-Policy', 'no-referrer');
+
+            if (! $admin && is_string($code) && preg_match('/\A[A-Z0-9]{8}\z/', $code)) {
+                $redirect->with('attendance_qr_code', $code);
+            }
+
+            return $redirect;
+        }
+
         $active = $admin ? AttendanceSession::query()->open()->latest('id')->first() : null;
         $history = DB::table('attendance_check_ins')
             ->join('attendance_sessions', 'attendance_sessions.id', '=', 'attendance_check_ins.attendance_session_id')

@@ -4,7 +4,7 @@
 @section('content')
 <a class="back-link" href="{{ route('dashboard.index') }}"><x-icon name="back"/>Dashboard</a>
 <div class="page-heading">
-    <div><h1>Absensi</h1><p>{{ $admin ? 'Kelola kode sesi dan lihat kehadiran tim.' : 'Masukkan kode sesi dari admin untuk mencatat kehadiran.' }}</p></div>
+    <div><h1>Absensi</h1><p>{{ $admin ? 'Kelola sesi dan lihat kehadiran tim.' : 'Pindai QR dari admin dengan kamera HP atau masukkan kode sesi.' }}</p></div>
 </div>
 
 <div class="detail-grid">
@@ -12,8 +12,14 @@
         <h2 id="attendance-session">{{ $admin ? 'Sesi absensi' : 'Catat kehadiran' }}</h2>
         @if($admin)
             @if($active)
-                <p class="hint">Kode aktif sampai {{ $active->expires_at->format('H:i') }}.</p>
+                <p class="hint">QR dan kode aktif sampai {{ $active->expires_at->format('H:i') }}.</p>
                 <p class="text-3xl font-semibold tracking-widest"><code>{{ $active->code }}</code></p>
+                <figure class="space-y-2">
+                    <canvas hidden class="max-w-full rounded-lg border border-black/10" width="224" height="224"
+                        data-attendance-qr="{{ route('attendance.index', ['qr' => $active->code], false) }}"
+                        role="img" aria-label="QR untuk membuka formulir absensi"></canvas>
+                    <figcaption class="hint" data-attendance-qr-status role="status">Anggota bisa memasukkan kode di atas secara manual.</figcaption>
+                </figure>
                 <form method="POST" action="{{ route('attendance.close', $active) }}">
                     @csrf
                     @method('PATCH')
@@ -29,7 +35,10 @@
         @else
             <form class="form-stack" method="POST" action="{{ route('attendance.check-in') }}">
                 @csrf
-                <x-field name="code" label="Kode absensi" required minlength="8" maxlength="8" autocomplete="off" autocapitalize="characters"/>
+                @if(session('attendance_qr_code'))
+                    <p class="hint" role="status">Kode dari QR sudah terisi. Klik Catat kehadiran untuk konfirmasi.</p>
+                @endif
+                <x-field name="code" label="Kode absensi" :value="session('attendance_qr_code', '')" required minlength="8" maxlength="8" autocomplete="off" autocapitalize="characters"/>
                 <div><button class="button button-primary">Catat kehadiran</button></div>
             </form>
         @endif
