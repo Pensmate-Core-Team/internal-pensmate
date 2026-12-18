@@ -42,7 +42,7 @@ class MemberDirectoryTest extends TestCase
         $path = tempnam(sys_get_temp_dir(), 'pensmate-member-test-');
         $this->csvFiles[] = $path;
         $file = fopen($path, 'w');
-        fputcsv($file, ['No', 'Nama', $generation === 1 ? 'Kelas' : 'Program Studi'], ',', '"', '');
+        fputcsv($file, ['No', 'Nama', 'Program Studi'], ',', '"', '');
         foreach ($rows as $row) {
             fputcsv($file, $row, ',', '"', '');
         }
@@ -74,13 +74,13 @@ class MemberDirectoryTest extends TestCase
     public function test_directory_member_can_be_created_without_email_or_known_password(): void
     {
         $this->actingAs($this->admin())->post('/members', ['name' => 'Anggota Direktori',
-            'generation' => 1, 'class_name' => '2 CE B', 'is_active' => 1])->assertSessionHasNoErrors();
+            'generation' => 1, 'study_program' => 'D4 Teknik Komputer', 'is_active' => 1])->assertSessionHasNoErrors();
         $member = User::where('name', 'Anggota Direktori')->firstOrFail();
         $this->assertNull($member->email);
         $this->assertSame('member', $member->role);
         $this->assertNotEmpty($member->password);
         $this->assertFalse(Hash::check('password', $member->password));
-        $this->get(route('members.show', $member))->assertOk()->assertSee('Belum dibuat')->assertSee('2 CE B');
+        $this->get(route('members.show', $member))->assertOk()->assertSee('Belum dibuat')->assertSee('D4 Teknik Komputer')->assertDontSee('<dt>Kelas</dt>', false);
     }
 
     public function test_member_module_rejects_role_promotion(): void
@@ -102,9 +102,9 @@ class MemberDirectoryTest extends TestCase
 
     public function test_filters_search_academic_fields_and_keep_member_only_counts(): void
     {
-        $one = User::factory()->create(['role' => 'member', 'generation' => 1, 'class_name' => '2 CE B']);
+        $one = User::factory()->create(['role' => 'member', 'generation' => 1, 'class_name' => '2 CE B', 'study_program' => 'D4 Teknik Komputer']);
         User::factory()->create(['role' => 'member', 'generation' => 2, 'study_program' => 'D4 Sains Data Terapan', 'is_active' => false]);
-        $this->actingAs($this->admin())->get('/members?generation=1&q=CE')->assertOk()
+        $this->actingAs($this->admin())->get('/members?generation=1&q=Komputer')->assertOk()->assertSee('D4 Teknik Komputer')->assertDontSee('2 CE B')
             ->assertViewHas('members', fn ($members) => $members->total() === 1 && $members->first()->id === $one->id);
         $this->get('/members?generation=2&active=0&q=Sains')->assertViewHas('members', fn ($members) => $members->total() === 1);
         $this->get('/members?generation=0')->assertSessionHasErrors('generation');
@@ -147,19 +147,38 @@ class MemberDirectoryTest extends TestCase
         $admin = $this->admin();
         $original = $admin->only('name', 'email', 'password', 'role', 'is_active');
         $result = app(ImportGenerationMembers::class)->handle([
-            1 => $this->csv(1, [[1, 'Anggota Satu', '2 D4 IT B']]),
+            1 => $this->csv(1, [[1, 'Anggota Satu', 'D4 Teknik Informatika']]),
             2 => $this->csv(2, [[1, 'Anggota Dua', 'D4 Teknik Komputer']]),
         ]);
         $this->assertSame(2, $result['created']);
-        $this->assertDatabaseHas('users', ['name' => 'Anggota Satu', 'generation' => 1, 'class_name' => '2 D4 IT B', 'email' => null, 'role' => 'member']);
+        $this->assertDatabaseHas('users', ['name' => 'Anggota Satu', 'generation' => 1, 'class_name' => null, 'study_program' => 'D4 Teknik Informatika', 'email' => null, 'role' => 'member']);
         $this->assertDatabaseHas('users', ['name' => 'Anggota Dua', 'generation' => 2, 'study_program' => 'D4 Teknik Komputer', 'email' => null]);
         $this->assertSame($original, $admin->fresh()->only('name', 'email', 'password', 'role', 'is_active'));
         $this->actingAs(User::where('name', 'Anggota Satu')->firstOrFail())->get('/contents')->assertRedirect('/login');
     }
 
+    public function test_legacy_class_backfill_preserves_existing_programs(): void
+    {
+        $legacy = User::factory()->create(['generation' => 1, 'class_name' => '2 CE B']);
+        $existing = User::factory()->create(['generation' => 1, 'class_name' => '2 D4 IT B', 'study_program' => 'Prodi dikoreksi']);
+        $unmapped = User::factory()->create(['generation' => 1, 'class_name' => 'Kode lama']);
+        foreach ([$legacy, $existing, $unmapped] as $index => $member) {
+            $member->forceFill(['import_source_key' => 'pensmate-gen-1:'.($index + 1)])->save();
+        }
+
+        $migration = require database_path('migrations/2026_11_26_000001_backfill_member_study_programs.php');
+        $migration->up();
+
+        $this->assertSame('D4 Teknik Komputer', $legacy->fresh()->study_program);
+        $this->assertNull($legacy->fresh()->class_name);
+        $this->assertSame('Prodi dikoreksi', $existing->fresh()->study_program);
+        $this->assertNull($existing->fresh()->class_name);
+        $this->assertSame('Kode lama', $unmapped->fresh()->class_name);
+    }
+
     public function test_import_retries_preserve_edits_and_never_restore_archived_members(): void
     {
-        $sources = [1 => $this->csv(1, [[1, 'Anggota Satu', '2 CE B']]), 2 => $this->csv(2, [[1, 'Anggota Dua', 'D4 Teknik Komputer']])];
+        $sources = [1 => $this->csv(1, [[1, 'Anggota Satu', 'D4 Teknik Komputer']]), 2 => $this->csv(2, [[1, 'Anggota Dua', 'D4 Teknik Komputer']])];
         $import = app(ImportGenerationMembers::class);
         $import->handle($sources);
         $one = User::where('generation', 1)->firstOrFail();
@@ -177,7 +196,7 @@ class MemberDirectoryTest extends TestCase
     public function test_invalid_second_csv_leaves_first_generation_unimported(): void
     {
         try {
-            app(ImportGenerationMembers::class)->handle([1 => $this->csv(1, [[1, 'Anggota Satu', '2 CE B']]),
+            app(ImportGenerationMembers::class)->handle([1 => $this->csv(1, [[1, 'Anggota Satu', 'D4 Teknik Komputer']]),
                 2 => $this->csv(2, [[1, 'Anggota Dua', 'D4 Teknik Komputer'], [1, 'Nomor Duplikat', 'D4 Teknik Elektro']])]);
             $this->fail('Duplicate CSV numbers must fail before any writes.');
         } catch (ValidationException) {
@@ -187,7 +206,7 @@ class MemberDirectoryTest extends TestCase
 
     public function test_dry_run_command_never_persists_members(): void
     {
-        $this->artisan('pensmate:import-members', ['gen1' => $this->csv(1, [[1, 'Anggota Satu', '2 CE B']]),
+        $this->artisan('pensmate:import-members', ['gen1' => $this->csv(1, [[1, 'Anggota Satu', 'D4 Teknik Komputer']]),
             'gen2' => $this->csv(2, [[1, 'Anggota Dua', 'D4 Teknik Komputer']]), '--dry-run' => true])->assertSuccessful();
         $this->assertDatabaseCount('users', 0);
     }

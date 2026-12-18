@@ -10,7 +10,6 @@
     <h2>Data member</h2>
     <x-field name="name" label="Nama lengkap" :value="$member->name" required autocomplete="name" maxlength="120"/>
     <x-field name="generation" label="Generasi" type="number" :value="$member->generation" min="1" max="99" placeholder="Contoh: 1 atau 2"/>
-    <x-field name="class_name" label="Kelas" :value="$member->class_name" maxlength="255" placeholder="Contoh: 2 D4 IT B"/>
     <x-field name="study_program" label="Program studi" :value="$member->study_program" maxlength="255" placeholder="Contoh: D4 Teknik Informatika"/>
     <div class="field"><label for="is_active">Status member</label><select id="is_active" name="is_active" required><option value="1" @selected((string)old('is_active', (int)$member->is_active) === '1')>Aktif</option><option value="0" @selected((string)old('is_active', (int)$member->is_active) === '0')>Nonaktif</option></select>@error('is_active')<p class="field-error">{{ $message }}</p>@enderror</div>
     <x-field name="division" label="Divisi" :value="$member->division" maxlength="120" hint="Wajib untuk koordinator. Gunakan nama divisi yang konsisten, misalnya sesuai struktur organisasi."/>

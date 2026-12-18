@@ -23,5 +23,8 @@ class AppServiceProvider extends ServiceProvider
     {
         //
         Gate::define('manage-members', fn (User $user) => $user->is_active && $user->isAdmin());
+        Gate::define('manage-points', fn (User $user) => $user->is_active && $user->isAdmin());
+        Gate::define('verify-points', fn (User $user) => $user->is_active
+            && ($user->isAdmin() || ($user->role === 'coordinator' && User::divisionKey($user->division) !== '')));
     }
 }

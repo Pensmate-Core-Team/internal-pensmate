@@ -52,7 +52,7 @@ class WorkspaceTest extends TestCase
         $user = $this->user();
         $user->update(['password' => 'Password12345']);
         $this->post('/login', ['email' => $user->email, 'password' => 'wrong'])->assertSessionHasErrors('email');
-        $this->post('/login', ['email' => $user->email, 'password' => 'Password12345'])->assertRedirect('/contents');
+        $this->post('/login', ['email' => $user->email, 'password' => 'Password12345'])->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($user);
         $this->post('/logout')->assertRedirect('/login');
         $this->assertGuest();

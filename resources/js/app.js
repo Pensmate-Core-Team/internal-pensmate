@@ -1,6 +1,22 @@
 import './bootstrap';
 import { copyText } from './copy-text';
 
+const attendanceQr = document.querySelector('[data-attendance-qr]');
+if (attendanceQr) {
+    const status = document.querySelector('[data-attendance-qr-status]');
+    const url = new URL(attendanceQr.dataset.attendanceQr, window.location.origin);
+
+    import('qrcode')
+        .then(({ default: qr }) => qr.toCanvas(attendanceQr, url.href, { width: 224 }))
+        .then(() => {
+            attendanceQr.hidden = false;
+            status.textContent = 'Pindai dengan kamera HP atau masukkan kode sesi secara manual.';
+        })
+        .catch(() => {
+            status.textContent = 'QR gagal dimuat. Gunakan kode sesi di atas.';
+        });
+}
+
 const toggle = document.querySelector('[data-menu-toggle]');
 const sidebar = document.querySelector('#sidebar');
 function closeMenu() {
@@ -26,6 +42,12 @@ function syncSidebar() { if (sidebar) sidebar.inert = media.matches && !sidebar.
 new MutationObserver(syncSidebar).observe(sidebar ?? document.createElement('div'), { attributes: true, attributeFilter: ['class'] });
 media.addEventListener('change', syncSidebar);
 syncSidebar();
+
+document.querySelectorAll('[data-check-all]').forEach(control => {
+    const boxes = control.form.querySelectorAll(`input[name="${control.dataset.checkAll}"]`);
+    control.closest('label').hidden = false;
+    control.addEventListener('change', () => boxes.forEach(box => { box.checked = control.checked; }));
+});
 
 document.querySelectorAll('form').forEach(form => {
     form.addEventListener('submit', event => {

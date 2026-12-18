@@ -17,7 +17,7 @@ class MemberController extends Controller
             'generation' => ['nullable', 'integer', 'between:1,99'], 'active' => ['nullable', Rule::in(['1', '0'])]]);
         $base = User::whereIn('role', ['member', 'coordinator']);
         $members = (clone $base)->withCount('assignedContents')
-            ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($q) => $q->where('name', 'like', '%'.$term.'%')->orWhere('email', 'like', '%'.$term.'%')->orWhere('class_name', 'like', '%'.$term.'%')->orWhere('study_program', 'like', '%'.$term.'%')))
+            ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($q) => $q->where('name', 'like', '%'.$term.'%')->orWhere('email', 'like', '%'.$term.'%')->orWhere('study_program', 'like', '%'.$term.'%')))
             ->when($filters['generation'] ?? null, fn ($q, $generation) => $q->where('generation', $generation))
             ->when(isset($filters['active']) && $filters['active'] !== null, fn ($q) => $q->where('is_active', $filters['active']))
             ->orderByDesc('is_active')->orderBy('name')->paginate(12)->withQueryString();
@@ -106,7 +106,7 @@ class MemberController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['nullable', 'required_with:password', 'required_if:role,coordinator', 'email', 'max:255', Rule::unique('users')->ignore($member)],
             'generation' => ['nullable', 'integer', 'between:1,99'],
-            'class_name' => ['nullable', 'string', 'max:255'], 'study_program' => ['nullable', 'string', 'max:255'],
+            'study_program' => ['nullable', 'string', 'max:255'],
             'division' => ['nullable', 'required_if:role,coordinator', 'string', 'max:120'],
             'role' => ['required', Rule::in(['member', 'coordinator'])], 'is_active' => ['required', 'boolean'],
             'password' => [Rule::requiredIf(filled($request->input('email')) && (! $member || ! filled($member->email))),
