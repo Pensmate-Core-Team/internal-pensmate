@@ -27,6 +27,7 @@
             <span class="nav-group-label">Tim</span>
             @can('manage-members')<a class="nav-item {{ request()->routeIs('members.*') ? 'is-active' : '' }}" @if(request()->routeIs('members.*')) aria-current="page" @endif href="{{ route('members.index') }}"><x-icon name="users"/>Manage member</a>@endcan
             <a @class(['nav-item', 'is-active' => request()->routeIs('attendance.*')]) @if(request()->routeIs('attendance.*')) aria-current="page" @endif href="{{ route('attendance.index') }}"><x-icon name="check"/>Absensi</a>
+            <a @class(['nav-item', 'is-active' => request()->routeIs('points.*')]) @if(request()->routeIs('points.*')) aria-current="page" @endif href="{{ route('points.index') }}"><x-icon name="upload"/>Poin keaktifan</a>
             @foreach(\App\Http\Controllers\DashboardController::MODULES as $slug => $module)
                 @php($current = request()->routeIs('dashboard.module') && request()->route('module') === $slug)
                 <a @class(['nav-item', 'is-active' => $current]) @if($current) aria-current="page" @endif href="{{ route('dashboard.module', $slug) }}"><x-icon :name="$module['icon']"/>{{ $module['title'] }}</a>

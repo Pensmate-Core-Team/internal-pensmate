@@ -30,9 +30,7 @@ class DashboardTest extends TestCase
 
         $this->get('/modul/absensi')->assertOk()->assertSee('Buat kode absensi');
 
-        foreach (['poin-keaktifan', 'plotting-job'] as $module) {
-            $this->get('/modul/'.$module)->assertOk()->assertSee('Pratinjau fitur yang masih disiapkan.');
-        }
+        $this->get('/modul/plotting-job')->assertOk()->assertSee('Pratinjau fitur yang masih disiapkan.');
         $this->get('/modul/tidak-ada')->assertNotFound();
     }
 }
