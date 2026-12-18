@@ -43,6 +43,12 @@ new MutationObserver(syncSidebar).observe(sidebar ?? document.createElement('div
 media.addEventListener('change', syncSidebar);
 syncSidebar();
 
+document.querySelectorAll('[data-check-all]').forEach(control => {
+    const boxes = control.form.querySelectorAll(`input[name="${control.dataset.checkAll}"]`);
+    control.closest('label').hidden = false;
+    control.addEventListener('change', () => boxes.forEach(box => { box.checked = control.checked; }));
+});
+
 document.querySelectorAll('form').forEach(form => {
     form.addEventListener('submit', event => {
         if (form.dataset.confirm && !confirm(form.dataset.confirm)) { event.preventDefault(); return; }

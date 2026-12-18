@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 class DashboardController extends Controller
 {
     public const MODULES = [
-        'poin-keaktifan' => ['title' => 'Poin keaktifan', 'icon' => 'upload', 'features' => ['Rekap poin per anggota', 'Riwayat penambahan dan koreksi poin']],
         'plotting-job' => ['title' => 'Plotting job', 'icon' => 'users', 'features' => ['Pembagian tugas dan penanggung jawab', 'Pemantauan tenggat dan status tugas']],
     ];
 

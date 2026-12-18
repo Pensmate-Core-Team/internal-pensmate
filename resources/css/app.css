@@ -252,6 +252,11 @@
     .dashboard-row { @apply flex min-h-12 items-center justify-between gap-3 border-t py-3 text-sm; border-color: var(--line); }
     .dashboard-row:first-of-type { @apply mt-2; }
     .dashboard-link:hover { color: var(--accent); }
+    .point-entry { @apply border-t py-5; border-color: var(--line); overflow-wrap: anywhere; }
+    .point-correction { @apply mt-3 rounded-lg p-4 text-sm; background: #fbefda; color: #70531f; }
+    .check-row { @apply flex min-h-11 cursor-pointer items-center gap-3; overflow-wrap: anywhere; }
+    .check-row[hidden] { display: none; }
+    .check-row input[type='checkbox'] { @apply m-0 size-5 min-h-5 shrink-0 p-0; accent-color: var(--accent); }
     .sidebar { overflow-y: auto; }
     .sidebar nav, .account { flex-shrink: 0; }
     .member-card-facts { @apply mb-5 mt-3 space-y-3 text-sm; }

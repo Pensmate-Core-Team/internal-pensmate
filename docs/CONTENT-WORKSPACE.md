@@ -104,7 +104,7 @@ Route utama: `timeline.index`, `timeline.contents`, `contents.*`, `contents.tran
 
 ## Batas lingkup
 
-Belum mencakup posting otomatis ke media sosial, poin keaktifan, absensi, plotting job, atau notifikasi/email. Riwayat review per versi dan timeline bulanan dengan referensi sudah tersedia. Feed tetap dapat dipakai kalender rekan tim tanpa duplikasi data.
+Belum mencakup posting otomatis ke media sosial, plotting job, atau notifikasi/email. Riwayat review per versi dan timeline bulanan dengan referensi sudah tersedia. Feed tetap dapat dipakai kalender rekan tim tanpa duplikasi data.
 
 Panduan instalasi dan pembaruan tersedia di [SETUP.md](SETUP.md). Data member dan media lokal tidak ikut repository.
 
