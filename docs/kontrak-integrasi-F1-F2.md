@@ -71,9 +71,16 @@ PRD meminta kolom brief dan pilar konten. Kalau pengurus menyetujui, F1 menambah
 
 Tabel baru milik F2: `point_rules`, `point_transactions`, dan `point_correction_requests`. Tabel ini mereferensikan `users.id` dengan `restrictOnDelete()` (cocok dengan soft delete kalian) dan menyimpan salinan `users.division` saat transaksi dicatat. Konten dirujuk secara polimorfik (`source_type` = `content`, `source_id` = `contents.id`). Tidak ada perubahan pada tabel kalian.
 
+**Sudah diimplementasikan (18 Desember 2026).** Aturan yang dipakai kode, sebagian menunggu validasi pengurus (PRD bagian 12):
+
+- Sumber poin: konten berstatus `published` (penerima: PIC, `assigned_to`) dan `attendance_check_ins`. Tugas F7 ditambahkan lewat `PointRule::SOURCES` dan `PointCandidates` setelah modulnya ada.
+- Verifikator: admin untuk semua anggota, koordinator untuk anggota divisinya. Tidak ada yang bisa memverifikasi aktivitasnya sendiri.
+- Koreksi diputuskan oleh admin. Saldo bersifat kumulatif, tanpa periode, dan tanpa batas waktu pengajuan koreksi.
+- Tidak ada aturan atau nilai poin bawaan; admin mengisinya setelah disepakati.
+
 ### 3.5 Usulan audit log bersama
 
-Usulan tabel `audit_logs` untuk semua modul: `actor_id`, `action`, `auditable_type`, `auditable_id`, `old_values` json, `new_values` json, `reason` nullable, `created_at`. F2 membutuhkannya untuk perubahan aturan poin dan koreksi. Perubahan role, divisi, dan status aktif di Manage Member sebaiknya ikut tercatat di sini. Siapa pun yang lebih dulu membutuhkannya membuat tabel ini, lalu modul lain ikut memakai.
+Usulan tabel `audit_logs` untuk semua modul: `actor_id`, `action`, `auditable_type`, `auditable_id`, `old_values` json, `new_values` json, `reason` nullable, `created_at`. F2 membutuhkannya untuk perubahan aturan poin dan koreksi. Perubahan role, divisi, dan status aktif di Manage Member sebaiknya ikut tercatat di sini. Siapa pun yang lebih dulu membutuhkannya membuat tabel ini, lalu modul lain ikut memakai. Tabel ini sudah dibuat oleh F2; catat perubahan lewat `AuditLog::record()`.
 
 ## 4. Pertanyaan terbuka
 
